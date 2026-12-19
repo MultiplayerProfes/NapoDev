@@ -31,8 +31,16 @@ public class PlayerMovement : MonoBehaviour
         controller = GetComponent<CharacterController>();
     }
 
+    public void ResetVelocity()
+    {
+        velocity = Vector3.zero;
+    }
+
     void Update()
     {
+        // Si el jugador está escribiendo en el chat, no procesar movimiento ni salto
+        if (GameInputState.IsTypingInChat) return;
+
         // 1. Comprobamos si el personaje está tocando el suelo
         isGrounded = controller.isGrounded;
 

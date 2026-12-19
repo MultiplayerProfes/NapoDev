@@ -34,7 +34,20 @@ public class Weapon : MonoBehaviour
 
     void Start()
     {
-        // Si no se asignó la cámara manualmente, intentar encontrar la cámara principal
+        // En multijugador NO debemos usar Camera.main porque puede agarrar la cámara de otro jugador.
+        // Buscamos primero en este objeto o en su objeto padre/raíz.
+        if (fpsCamera == null)
+        {
+            fpsCamera = GetComponent<Camera>();
+        }
+        if (fpsCamera == null)
+        {
+            fpsCamera = GetComponentInParent<Camera>();
+        }
+        if (fpsCamera == null)
+        {
+            fpsCamera = transform.root.GetComponentInChildren<Camera>();
+        }
         if (fpsCamera == null)
         {
             fpsCamera = Camera.main;
@@ -43,6 +56,9 @@ public class Weapon : MonoBehaviour
 
     void Update()
     {
+        // Si el jugador está escribiendo en el chat, no disparar
+        if (GameInputState.IsTypingInChat) return;
+
         // Disparar con Click Izquierdo del ratón respetando el tiempo entre disparos
         if (Input.GetButton("Fire1") && Time.time >= nextTimeToFire)
         {
@@ -65,23 +81,30 @@ public class Weapon : MonoBehaviour
             shootAudio.Play();
         }
 
+        if (fpsCamera == null) return;
+
         // 3. Crear el Raycast desde el centro exacto de la pantalla (punto de mira)
         Ray ray = fpsCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        RaycastHit hit;
 
         // Dibujar el rayo en la vista de escena para que los chicos puedan ver visualmente la trayectoria
         Debug.DrawRay(ray.origin, ray.direction * range, Color.green, 0.5f);
 
-        // 4. Lanzar el rayo hacia adelante
-        if (Physics.Raycast(ray, out hit, range))
+        // 4. Lanzar RaycastAll e ignorar los colliders de nuestro propio jugador (ej. cápsula o cubo del arma)
+        RaycastHit[] hits = Physics.RaycastAll(ray, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
         {
+            // Ignorar cualquier collider que pertenezca a nuestro propio cuerpo o arma
+            if (hit.transform.root == transform.root) continue;
+
             Debug.Log($"Impacto contra: {hit.transform.name} en el punto {hit.point}");
 
-            // Verificar si el objeto impactado tiene el componente Target
-            Target target = hit.transform.GetComponent<Target>();
-            if (target != null)
+            // Buscar IDamageable en el objeto impactado o en su padre (funciona con Target, NetworkTarget y NetworkPlayerHealth)
+            IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+            if (damageable != null)
             {
-                target.TakeDamage(damage);
+                damageable.TakeDamage(damage);
             }
 
             // Si el objeto tiene Rigidbody (físicas), aplicarle un empujón por el impacto
@@ -97,6 +120,9 @@ public class Weapon : MonoBehaviour
                 // Destruir el efecto después de 2 segundos para no saturar memoria
                 Destroy(impactGO, 2f);
             }
+
+            // Detener el rayo en el primer impacto válido (que no sea el propio jugador)
+            break;
         }
     }
 }

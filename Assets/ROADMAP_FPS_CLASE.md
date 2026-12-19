@@ -81,21 +81,26 @@ Los scripts están listos en la carpeta `Assets/Scripts/`:
   3. ¿Hacia dónde apunta la pared impactada? (`hit.normal`)
 
 ### Paso 7: Configurar el Arma (`Weapon.cs`)
-1. Crea un `3D Object` ➔ `Cube` dentro de `Main Camera`, cámbiale el tamaño a `(0.1, 0.1, 0.5)` y ponlo abajo a la derecha de la vista para que simule una pistola o cañón.
-2. Selecciona la `Main Camera` (o el objeto del arma) y agrégale el script `Weapon.cs`.
-3. En el campo `Fps Camera`, asigna la `Main Camera`.
+1. Clic derecho sobre `Main Camera` en la Hierarchy ➔ `3D Object` ➔ `Cube` (Nombrarlo `Arma`).
+2. En el **Inspector** del cubo `Arma`, escribe directamente estos valores en su **Transform**:
+   * **Position**: `(0.3, -0.25, 0.5)` *(Esto lo coloca automáticamente abajo a la derecha frente a la cámara)*.
+   * **Scale**: `(0.1, 0.1, 0.5)`
+3. **Importante**: Quítale el componente `Box Collider` al cubo `Arma` (Clic derecho sobre `Box Collider` ➔ `Remove Component`) para que no empuje al jugador ni bloquee los disparos.
+4. Selecciona la `Main Camera` (o el objeto `Arma`) y agrégale el script `Weapon.cs`.
+5. En el campo `Fps Camera`, asigna la `Main Camera`.
 
 ---
 
 ## 🎯 Sesión 4: "Objetivos de Práctica y Daño"
 
 ### Paso 8: Crear Dianas u Objetivos (`Target.cs`)
-1. Crea un cubo en el escenario y colócalo a unos metros frente al jugador.
+1. Haz clic en un espacio vacío de la **Hierarchy** (para que **no** se cree dentro de la cámara ni del jugador) ➔ Clic derecho ➔ `3D Object` ➔ `Cube`.
 2. Cámbiale el nombre a `Target_Dummy`.
-3. Agrégale el script `Target.cs`.
-4. Duplícalo (`Ctrl + D`) varias veces para crear una galería de tiro.
-5. Si quieres que las cajas vuelen al ser disparadas, agrégales además un componente `Rigidbody`.
-   * *¡El script de Weapon ya detecta si tienen Rigidbody y les aplica un empujón por impacto!*
+3. En el **Inspector** (`Transform`), ponle la posición `(0, 1, 5)` para que quede justo frente al jugador a 5 metros de distancia.
+4. Arrástrale el script `Target.cs` desde la carpeta `Assets/Scripts/`.
+5. Si quieres que las cajas salgan empujadas al recibir disparos, haz clic en `Add Component` ➔ `Rigidbody`.
+   * *¡El script `Weapon.cs` detecta automáticamente si tienen Rigidbody y les aplica una fuerza física!*
+6. Duplícalo (`Ctrl + D`) un par de veces y cambia el valor `X` de su **Position** (por ejemplo a `-2` y `2`) para tener una fila de blancos.
 
 ---
 
